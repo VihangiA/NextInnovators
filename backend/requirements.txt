@@ -1,0 +1,8 @@
+fastapi>=0.118,<1
+uvicorn[standard]>=0.34,<1
+psycopg[binary]>=3.2,<4
+PyJWT>=2.10,<3
+python-multipart>=0.0.20,<1
+pypdf>=6.1,<7
+tzdata>=2025.2
+python-dotenv>=1.0,<2

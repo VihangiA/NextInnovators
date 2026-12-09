@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {hourlySlots} from '../src/utils/slots';
+import {formatTimestamp,campusDate} from '../src/utils/time';
+import {sessionApplies,getDayOfWeekFromDate} from '../src/context/AppContext';
+import {peakSeats} from '../src/utils/rules';
+test('campus time is independent of device timezone',()=>{assert.match(formatTimestamp('2026-11-02T10:30:00Z'),/4:00:00 pm/i);assert.equal(campusDate(new Date('2026-11-02T20:00:00Z')),'2026-11-03');});
+test('weekly sessions apply only inside their semester and on their weekday',()=>{const s:any={dayOfWeek:'Monday',validFrom:'2026-11-01',validUntil:'2026-12-31'};assert.equal(sessionApplies(s,'2026-11-02'),true);assert.equal(sessionApplies(s,'2027-01-04'),false);assert.equal(getDayOfWeekFromDate('2026-11-08'),'Sunday');});
+test('opening times produce usable slots including a final partial hour',()=>{assert.deepEqual(hourlySlots('08:30','10:00'),[{start:'08:30',end:'09:30'},{start:'09:30',end:'10:00'}]);});
+test('adjacent lab bookings do not consume seats concurrently',()=>{const make=(startTime:string,endTime:string):any=>({bookingType:'LAB',facilityCode:'A',date:'2099-01-01',status:'APPROVED',startTime,endTime,seatsRequested:1});assert.equal(peakSeats([make('08:00','09:00'),make('09:00','10:00')],'A','2099-01-01','08:00','10:00'),1);});

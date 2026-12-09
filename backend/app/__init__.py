@@ -1,0 +1,1 @@
+"""Faculty Resource Portal API."""
